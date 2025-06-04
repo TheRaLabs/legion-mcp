@@ -162,7 +162,9 @@ if not _is_test:
         print("\n2. For direct execution with single database:")
         print("   python mcp_server.py --db-type <db_type> --db-config '<json_config>'")
         print("   Example: python mcp_server.py --db-type mysql --db-config '{\"host\":\"localhost\",\"port\":3306,\"user\":\"root\",\"password\":\"pass\",\"database\":\"test\"}'")
-        print("\n3. For direct execution with multiple databases:")
+        print("\n3. For direct execution with single database via ssh tunneling:")
+        print("   python mcp_server.py --db-type <db_type> --db-config '[{\"host\":\"localhost\",\"port\":5432,\"user\":\"user\",\"passwd\":\"pw\",\"db\":\"dbname\",\"ssh_tunnel_enabled\":true,\"ssh_host\":\"ssh.example.com\",\"ssh_port\":22,\"ssh_username\":\"ssh_user\"}]'")
+        print("\n4. For direct execution with multiple databases:")
         print("   python mcp_server.py --db-configs '[{\"db_type\":\"pg\",\"configuration\":{\"host\":\"localhost\"},\"description\":\"My PostgreSQL DB\"}]'")
         sys.exit(1)
 
