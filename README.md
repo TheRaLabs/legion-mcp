@@ -1,4 +1,5 @@
 # Multi-Database MCP Server (by Legion AI)
+[![Trust Score](https://archestra.ai/mcp-catalog/api/badge/quality/TheRaLabs/legion-mcp)](https://archestra.ai/mcp-catalog/theralabs__legion-mcp)
 
 A server that helps people access and query data in databases using the Legion Query Runner with integration of the Model Context Protocol (MCP) Python SDK.
 
