@@ -276,7 +276,12 @@ def get_schema(database_id: Optional[str] = None) -> str:
     except Exception as e:
         return f"Error getting schemas: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Get Query History",
+        "readOnlyHint": True
+    }
+)
 def get_query_history(ctx: Context) -> str:
     """Get the recent query history"""
     db_context = ctx.request_context.lifespan_context
@@ -293,7 +298,12 @@ def get_query_history(ctx: Context) -> str:
     
     return result
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "List Databases",
+        "readOnlyHint": True
+    }
+)
 def list_databases(ctx: Context) -> str:
     """List all available database connections"""
     db_context: DbContext = ctx.request_context.lifespan_context
@@ -347,7 +357,12 @@ def get_database_schema_summary(db_config: DbConfig) -> str:
     
     return "\n".join(table_summaries) if table_summaries else "No tables found in schema"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Get Database Info",
+        "readOnlyHint": True
+    }
+)
 def get_database_info(ctx: Context, db_id: Optional[str] = None) -> str:
     """Get detailed information about a database including schema summary"""
     db_context: DbContext = ctx.request_context.lifespan_context
@@ -424,7 +439,12 @@ def _execute_and_get_results(query: str, ctx: Context, db_id: str) -> Dict[str, 
     }
 
 # Define tools
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Execute Query",
+        "destructiveHint": True
+    }
+)
 def execute_query(query: str, ctx: Context, db_id: str) -> str:
     """Execute a SQL query and return results as a markdown table"""
     try:
@@ -455,7 +475,12 @@ def execute_query(query: str, ctx: Context, db_id: str) -> str:
     except Exception as e:
         return f"Error executing query: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Execute Query JSON",
+        "destructiveHint": True
+    }
+)
 def execute_query_json(query: str, ctx: Context, db_id: str) -> str:
     """Execute a SQL query and return results as JSON"""
     try:
@@ -472,7 +497,12 @@ def execute_query_json(query: str, ctx: Context, db_id: str) -> str:
     except Exception as e:
         return f"Error executing query: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Get Table Columns",
+        "readOnlyHint": True
+    }
+)
 def get_table_columns(table_name: str, ctx: Context, db_id: str) -> str:
     """Get column names for a specific table"""
     try:
@@ -496,7 +526,12 @@ def get_table_columns(table_name: str, ctx: Context, db_id: str) -> str:
     except Exception as e:
         return f"Error getting columns for table {table_name}: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Get Table Types",
+        "readOnlyHint": True
+    }
+)
 def get_table_types(table_name: str, ctx: Context, db_id: str) -> str:
     """Get column types for a specific table"""
     try:
@@ -520,7 +555,12 @@ def get_table_types(table_name: str, ctx: Context, db_id: str) -> str:
     except Exception as e:
         return f"Error getting types for table {table_name}: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Describe Table",
+        "readOnlyHint": True
+    }
+)
 def describe_table(ctx: Context, table_name: str, db_id: str) -> str:
     """Get detailed description of a table including column names and types"""
     try:
@@ -547,7 +587,12 @@ def describe_table(ctx: Context, table_name: str, db_id: str) -> str:
     except Exception as e:
         return f"Error describing table {table_name}: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Get Table Sample",
+        "readOnlyHint": True
+    }
+)
 def get_table_sample(ctx: Context, table_name: str, db_id: str, limit: int = 10) -> str:
     """Get a sample of data from a table"""
     try:
@@ -558,8 +603,14 @@ def get_table_sample(ctx: Context, table_name: str, db_id: str, limit: int = 10)
         
         db_config = db_context.db_configs[db_id]
         query_runner = db_config.query_runner
-        
-        # Construct a safe query to sample data
+
+        # Validate table_name exists in schema to prevent SQL injection
+        if db_config.schema:
+            valid_table_names = [t.get("name") for t in db_config.schema if t.get("name")]
+            if table_name not in valid_table_names:
+                return f"Error: Table '{table_name}' not found in database schema. Use list_databases or find_table to discover available tables."
+
+        # Construct query to sample data (table_name validated against schema)
         query = f"SELECT * FROM {table_name} LIMIT {min(limit, 100)}"
         result = query_runner.run_query(query)
         
@@ -599,7 +650,12 @@ def get_table_sample(ctx: Context, table_name: str, db_id: str, limit: int = 10)
     except Exception as e:
         return f"Error getting sample data from table {table_name}: {str(e)}"
 
-@mcp.tool()
+@mcp.tool(
+    annotations={
+        "title": "Find Table",
+        "readOnlyHint": True
+    }
+)
 def find_table(table_name: str, ctx: Context) -> str:
     """Find which database contains a specific table"""
     db_context: DbContext = ctx.request_context.lifespan_context
