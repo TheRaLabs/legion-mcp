@@ -603,8 +603,14 @@ def get_table_sample(ctx: Context, table_name: str, db_id: str, limit: int = 10)
         
         db_config = db_context.db_configs[db_id]
         query_runner = db_config.query_runner
-        
-        # Construct a safe query to sample data
+
+        # Validate table_name exists in schema to prevent SQL injection
+        if db_config.schema:
+            valid_table_names = [t.get("name") for t in db_config.schema if t.get("name")]
+            if table_name not in valid_table_names:
+                return f"Error: Table '{table_name}' not found in database schema. Use list_databases or find_table to discover available tables."
+
+        # Construct query to sample data (table_name validated against schema)
         query = f"SELECT * FROM {table_name} LIMIT {min(limit, 100)}"
         result = query_runner.run_query(query)
         
