@@ -31,6 +31,10 @@ Whether you're building AI agents that need database access or simply want a uni
 - Flexible configuration via environment variables, command-line arguments, or MCP settings JSON
 - User-driven database selection for multi-database setups
 
+## Hosted deployment
+
+A hosted deployment is available on [Fronteir AI](https://fronteir.ai/mcp/theralabs-legion-mcp).
+
 ## Supported Databases
 
 | Database | DB_TYPE code |
